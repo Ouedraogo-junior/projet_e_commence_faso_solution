@@ -1,5 +1,8 @@
-import { apiClient } from './client'
-import type { Commande, PaginatedResponse, StatutCommande } from '../types'
+// frontend/src/features/commandes/api.ts
+
+import { apiClient } from '../../shared/api/client'
+import type { PaginatedResponse } from '../../shared/types/pagination'
+import type { Commande, StatutCommande } from './types'
 
 export interface LigneAEnvoyer {
   variante_id: number

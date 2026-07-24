@@ -1,3 +1,5 @@
+/* frontend/src/index.css */
+
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap');
 @import "tailwindcss";
@@ -105,21 +107,29 @@
   --radius-2xl: 1rem;
   --radius-full: 9999px;
 
-  /* --- Espacements custom (en plus de l'échelle Tailwind par défaut) --- */
-  --spacing-xs: 4px;
-  --spacing-sm: 8px;
-  --spacing-md: 16px;
-  --spacing-lg: 24px;
-  --spacing-xl: 32px;
-  --spacing-2xl: 48px;
-  --spacing-3xl: 64px;
-  --spacing-gutter: 16px;
+  /* Pas d'échelle d'espacement nommée personnalisée : les noms comme "md"/"lg"/"2xl"
+     entrent en collision avec l'échelle interne de Tailwind (utilisée entre autres
+     par max-w-*), ce qui cassait des classes qui n'ont rien à voir avec l'espacement.
+     On utilise directement l'échelle numérique native de Tailwind (p-4 = 16px, etc.),
+     qui donne exactement les mêmes valeurs sans ce risque :
+     xs=4px→1, sm=8px→2, md=16px→4, lg=24px→6, xl=32px→8, 2xl=48px→12, 3xl=64px→16 */
+
+  /* Largeur max du contenu sur desktop. Nom "page" choisi exprès pour ne pas
+     entrer en collision avec l'échelle --container-* déjà utilisée par max-w-2xl etc. */
+  --container-page: 1280px;
 }
 
 body {
   font-family: 'Inter', sans-serif;
   background-color: var(--color-background);
   min-height: max(884px, 100dvh);
+}
+
+/* Hauteur de la nav basse fixe, en tenant compte de la barre du bas de Safari iOS
+   (zone couverte par son indicateur d'accueil sur iPhone). Tout élément fixe en bas
+   d'écran (nav, bouton WhatsApp, toasts) s'appuie sur cette variable. */
+:root {
+  --hauteur-nav-basse: calc(64px + env(safe-area-inset-bottom, 0px));
 }
 
 .material-symbols-outlined {

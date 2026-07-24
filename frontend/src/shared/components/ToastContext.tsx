@@ -30,12 +30,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={{ showToast }}>
       {children}
-      <div className="pointer-events-none fixed inset-x-0 bottom-20 z-100 flex flex-col items-center gap-2 px-md md:bottom-6">
+      <div className="pointer-events-none fixed inset-x-0 z-100 flex flex-col items-center gap-2 px-4 bottom-[calc(var(--hauteur-nav-basse)+1rem)] md:bottom-6">
         {toasts.map((toast) => (
           <div
             key={toast.id}
             role="status"
-            className={`pointer-events-auto flex w-full max-w-sm items-center gap-2 rounded-xl px-md py-3 text-label-md text-white shadow-lg ${
+            className={`pointer-events-auto flex w-full max-w-sm items-center gap-2 rounded-xl px-4 py-3 text-label-md text-white shadow-lg ${
               toast.variant === 'error'
                 ? 'bg-error'
                 : toast.variant === 'success'

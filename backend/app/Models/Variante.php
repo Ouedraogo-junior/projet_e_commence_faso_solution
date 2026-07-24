@@ -18,6 +18,16 @@ class Variante extends Model
         'prix' => 'decimal:2',
     ];
 
+    // Sans ça, produit.nom n'apparaît nulle part en JSON... mais SURTOUT : Eloquent
+    // sérialise automatiquement toute relation chargée. Comme "produit" est chargé
+    // ici (pour calculer libelle() sans requête N+1) et que Produit calcule à son
+    // tour prix_min/prix_max via ses propres variantes, ça créait une boucle infinie
+    // variante→produit→variantes→variante→produit→... jusqu'à épuisement mémoire.
+    // On la cache du JSON (elle reste utilisable en PHP dans l'accesseur libelle()).
+    protected $hidden = ['produit'];
+
+    protected $appends = ['stock_disponible', 'libelle'];
+
     public function produit(): BelongsTo
     {
         return $this->belongsTo(Produit::class);

@@ -1,5 +1,8 @@
-import { apiClient } from './client'
-import type { Produit, Categorie, PaginatedResponse } from '../types'
+// frontend/src/features/catalogue/api.ts
+
+import { apiClient } from '../../shared/api/client'
+import type { PaginatedResponse } from '../../shared/types/pagination'
+import type { Produit, Categorie } from './types'
 
 export async function listerProduits(params?: {
   categorie_id?: number

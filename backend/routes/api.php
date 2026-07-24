@@ -21,6 +21,8 @@ Route::get('categories/{categorie}', [CategorieController::class, 'show']);
 
 Route::post('/commandes', [CommandeController::class, 'store']);
 
+Route::get('/parametres-publics', [ParametreController::class, 'publics']);
+
 // --- Protégé (vendeur connecté) ---
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);

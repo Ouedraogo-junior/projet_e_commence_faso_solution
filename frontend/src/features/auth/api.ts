@@ -1,4 +1,6 @@
-import { apiClient } from './client'
+// frontend/src/features/auth/api.ts
+
+import { apiClient } from '../../shared/api/client'
 
 export interface Vendeur {
   id: number

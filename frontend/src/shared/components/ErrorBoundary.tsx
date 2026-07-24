@@ -23,7 +23,7 @@ export class ErrorBoundary extends Component<Props, State> {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="flex min-h-screen flex-col items-center justify-center gap-md bg-background px-lg text-center">
+        <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background px-6 text-center">
           <span className="material-symbols-outlined text-5xl text-primary">error</span>
           <h1 className="text-headline-sm text-on-surface">Oups, quelque chose s'est mal passé</h1>
           <p className="text-body-md text-on-surface-variant">
@@ -31,7 +31,7 @@ export class ErrorBoundary extends Component<Props, State> {
           </p>
           <button
             onClick={() => window.location.assign('/')}
-            className="mt-sm h-12 rounded-xl bg-primary px-lg font-semibold text-on-primary active:scale-95 transition-transform"
+            className="mt-2 h-12 rounded-xl bg-primary px-6 font-semibold text-on-primary active:scale-95 transition-transform"
           >
             Retour à l'accueil
           </button>

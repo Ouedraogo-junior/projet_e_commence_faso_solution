@@ -12,7 +12,7 @@ class ProduitController extends Controller
 {
     public function index(Request $request)
     {
-        return Produit::with(['categorie', 'variantes.valeursAttributs'])
+        return Produit::with(['categorie', 'variantes.valeursAttributs', 'variantes.produit'])
             ->when($request->filled('categorie_id'), fn ($q) => $q->where('categorie_id', $request->categorie_id))
             ->when($request->filled('statut'), fn ($q) => $q->where('statut', $request->statut))
             ->orderBy('nom')
@@ -75,7 +75,7 @@ class ProduitController extends Controller
 
     public function show(Produit $produit)
     {
-        return $produit->load(['categorie', 'variantes.valeursAttributs', 'images', 'videos']);
+        return $produit->load(['categorie', 'variantes.valeursAttributs', 'variantes.produit', 'images', 'videos']);
     }
 
     public function update(Request $request, Produit $produit)

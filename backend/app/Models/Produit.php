@@ -16,6 +16,9 @@ class Produit extends Model
         'categorie_id', 'nom', 'slug', 'description', 'statut',
     ];
 
+    // Sans ça, prix_min/prix_max n'apparaissent jamais dans les réponses JSON.
+    protected $appends = ['prix_min', 'prix_max'];
+
     public function categorie(): BelongsTo
     {
         return $this->belongsTo(Categorie::class);
@@ -51,11 +54,11 @@ class Produit extends Model
      */
     protected function prixMin(): Attribute
     {
-        return Attribute::get(fn () => $this->variantes()->min('prix'));
+        return Attribute::get(fn () => $this->variantes->min('prix'));
     }
 
     protected function prixMax(): Attribute
     {
-        return Attribute::get(fn () => $this->variantes()->max('prix'));
+        return Attribute::get(fn () => $this->variantes->max('prix'));
     }
 }

@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
-import { getAuthToken, setAuthToken } from '../api/client'
-import { login as apiLogin, logout as apiLogout, moi, type Vendeur } from '../api/auth'
-import { normalizeError } from '../api/errors'
+import { getAuthToken, setAuthToken } from '../../shared/api/client'
+import { login as apiLogin, logout as apiLogout, moi, type Vendeur } from './api'
+import { normalizeError } from '../../shared/api/errors'
 
 interface AuthContextValue {
   vendeur: Vendeur | null
