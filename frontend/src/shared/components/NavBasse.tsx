@@ -5,7 +5,7 @@ import { useCart } from '../../features/panier/CartContext'
 
 const LIENS = [
   { href: '/', icone: 'home', label: 'Accueil' },
-  { href: '/#categories', icone: 'category', label: 'Catégories' },
+  { href: '/categories', icone: 'category', label: 'Catégories' },
   { href: '/panier', icone: 'shopping_cart', label: 'Panier' },
 ]
 

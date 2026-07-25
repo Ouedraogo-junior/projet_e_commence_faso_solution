@@ -1,13 +1,16 @@
+// frontend/src/features/auth/AuthContext.tsx
+
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { getAuthToken, setAuthToken } from '../../shared/api/client'
-import { login as apiLogin, logout as apiLogout, moi, type Vendeur } from './api'
 import { normalizeError } from '../../shared/api/errors'
+import { login as apiLogin, logout as apiLogout, moi, type Vendeur } from './api'
 
 interface AuthContextValue {
   vendeur: Vendeur | null
   chargement: boolean
   connecter: (pseudo: string, password: string) => Promise<void>
   deconnecter: () => Promise<void>
+  mettreAJourVendeur: (vendeur: Vendeur) => void
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
@@ -50,8 +53,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  const mettreAJourVendeur = (misAJour: Vendeur) => {
+    setVendeur(misAJour)
+  }
+
   return (
-    <AuthContext.Provider value={{ vendeur, chargement, connecter, deconnecter }}>
+    <AuthContext.Provider value={{ vendeur, chargement, connecter, deconnecter, mettreAJourVendeur }}>
       {children}
     </AuthContext.Provider>
   )

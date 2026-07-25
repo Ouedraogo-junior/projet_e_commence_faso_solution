@@ -26,7 +26,7 @@ export async function creerCommande(payload: CommandePayload) {
   return data
 }
 
-export async function listerCommandes(params?: { statut?: StatutCommande }) {
+export async function listerCommandes(params?: { statut?: StatutCommande; page?: number }) {
   const { data } = await apiClient.get<PaginatedResponse<Commande>>('/commandes', { params })
   return data
 }

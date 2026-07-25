@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { obtenirProduit } from '../api'
+import { creerCommande } from '../../commandes/api'
 import type { Produit, ValeurAttribut } from '../types'
 import { normalizeError } from '../../../shared/api/errors'
 import { EnteteMobile } from '../../../shared/components/EnteteMobile'
@@ -26,6 +27,9 @@ export default function FicheProduit() {
   const [erreur, setErreur] = useState<string | null>(null)
   const [selections, setSelections] = useState<Record<number, number>>({})
   const [quantite, setQuantite] = useState(1)
+  const [afficherFormWhatsapp, setAfficherFormWhatsapp] = useState(false)
+  const [telephoneWhatsapp, setTelephoneWhatsapp] = useState('')
+  const [envoiWhatsapp, setEnvoiWhatsapp] = useState(false)
 
   async function charger() {
     if (!id) return
@@ -44,6 +48,8 @@ export default function FicheProduit() {
   useEffect(() => {
     setSelections({})
     setQuantite(1)
+    setAfficherFormWhatsapp(false)
+    setTelephoneWhatsapp('')
     charger()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id])
@@ -105,6 +111,36 @@ export default function FicheProduit() {
       quantite,
     )
     showToast('Ajouté au panier', 'success')
+  }
+
+  async function handleCommanderWhatsapp() {
+    if (!produit || !varianteSelectionnee) return
+    const disponible = varianteSelectionnee.stock_disponible ?? 0
+    if (disponible <= 0) {
+      showToast('Ce produit est en rupture de stock.', 'error')
+      return
+    }
+    if (telephoneWhatsapp.trim().replace(/\D/g, '').length < 8) {
+      showToast('Numéro de téléphone requis (8 chiffres minimum).', 'error')
+      return
+    }
+
+    setEnvoiWhatsapp(true)
+    try {
+      const { lien_whatsapp } = await creerCommande({
+        lignes: [{ variante_id: varianteSelectionnee.id, quantite }],
+        telephone_client: telephoneWhatsapp,
+      })
+      window.open(lien_whatsapp, '_blank', 'noopener,noreferrer')
+      showToast('Commande enregistrée, stock réservé !', 'success')
+      setAfficherFormWhatsapp(false)
+      setTelephoneWhatsapp('')
+    } catch (err) {
+      const erreur = normalizeError(err)
+      showToast(erreur.fieldErrors?.lignes?.[0] ?? erreur.message, 'error')
+    } finally {
+      setEnvoiWhatsapp(false)
+    }
   }
 
   if (chargement) {
@@ -204,7 +240,7 @@ export default function FicheProduit() {
             </div>
           )}
 
-          <div className="mb-8 mt-8">
+          <div className="mt-8">
             <button
               onClick={handleAjouter}
               disabled={!varianteSelectionnee || disponible <= 0}
@@ -219,6 +255,65 @@ export default function FicheProduit() {
                     : 'Ajouter au panier'}
               </span>
             </button>
+          </div>
+
+          <div className="mb-8 mt-3">
+            {!afficherFormWhatsapp ? (
+              <button
+                onClick={() => {
+                  if (!varianteSelectionnee) {
+                    showToast('Choisis une option avant de continuer.', 'error')
+                    return
+                  }
+                  setAfficherFormWhatsapp(true)
+                }}
+                disabled={!varianteSelectionnee || disponible <= 0}
+                className="flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] text-white shadow-lg transition-transform active:scale-[0.98] disabled:opacity-40"
+              >
+                <svg className="h-6 w-6 fill-current" viewBox="0 0 24 24">
+                  <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" />
+                </svg>
+                <span className="text-label-md">
+                  {!varianteSelectionnee
+                    ? 'Choisis une option'
+                    : disponible <= 0
+                      ? 'Rupture de stock'
+                      : 'Commander via WhatsApp'}
+                </span>
+              </button>
+            ) : (
+              <div className="rounded-xl border border-outline-variant/30 bg-surface-container-low p-4">
+                <label className="mb-2 flex items-center gap-2 text-label-md text-on-surface-variant">
+                  <span className="material-symbols-outlined">call</span>
+                  Ton numéro de téléphone
+                </label>
+                <input
+                  type="tel"
+                  inputMode="numeric"
+                  value={telephoneWhatsapp}
+                  onChange={(e) => setTelephoneWhatsapp(e.target.value)}
+                  placeholder="70 00 00 00"
+                  autoFocus
+                  className="w-full rounded-lg border border-outline-variant px-4 py-3 text-body-lg outline-none focus:border-primary"
+                />
+                <button
+                  onClick={handleCommanderWhatsapp}
+                  disabled={envoiWhatsapp}
+                  className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] text-white transition-transform active:scale-[0.98] disabled:opacity-60"
+                >
+                  {envoiWhatsapp ? (
+                    <span className="material-symbols-outlined animate-spin">progress_activity</span>
+                  ) : (
+                    <svg className="h-5 w-5 fill-current" viewBox="0 0 24 24">
+                      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" />
+                    </svg>
+                  )}
+                  <span className="text-label-md">
+                    {envoiWhatsapp ? 'Envoi...' : 'Envoyer et ouvrir WhatsApp'}
+                  </span>
+                </button>
+              </div>
+            )}
           </div>
         </section>
       </div>

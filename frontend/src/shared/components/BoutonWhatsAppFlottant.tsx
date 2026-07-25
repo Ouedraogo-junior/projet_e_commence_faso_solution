@@ -1,16 +1,15 @@
 // frontend/src/shared/components/BoutonWhatsAppFlottant.tsx
 
 import { useEffect, useState } from 'react'
-import { apiClient } from '../api/client'
+import { obtenirParametresPublics } from '../api/parametresPublics'
 
 export function BoutonWhatsAppFlottant() {
   const [numero, setNumero] = useState<string | null>(null)
 
   useEffect(() => {
     let annule = false
-    apiClient
-      .get<{ numero_whatsapp: string }>('/parametres-publics')
-      .then(({ data }) => {
+    obtenirParametresPublics()
+      .then((data) => {
         if (!annule && data.numero_whatsapp) {
           setNumero(data.numero_whatsapp.replace(/\D/g, ''))
         }

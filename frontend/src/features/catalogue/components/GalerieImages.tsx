@@ -1,10 +1,11 @@
 // frontend/src/features/catalogue/components/GalerieImages.tsx
 
-import { useState, type UIEvent } from 'react'
+import { useRef, useState, type UIEvent } from 'react'
 import type { ProduitMedia } from '../types'
 
 export function GalerieImages({ images }: { images: ProduitMedia[] }) {
   const [index, setIndex] = useState(0)
+  const conteneurRef = useRef<HTMLDivElement>(null)
 
   if (images.length === 0) {
     return (
@@ -20,9 +21,17 @@ export function GalerieImages({ images }: { images: ProduitMedia[] }) {
     setIndex(nouvelIndex)
   }
 
+  function allerA(i: number) {
+    const el = conteneurRef.current
+    if (!el) return
+    const nouvelIndex = Math.max(0, Math.min(images.length - 1, i))
+    el.scrollTo({ left: nouvelIndex * el.offsetWidth, behavior: 'smooth' })
+  }
+
   return (
     <div className="relative aspect-square w-full overflow-hidden bg-surface-container-high md:rounded-2xl">
       <div
+        ref={conteneurRef}
         onScroll={onScroll}
         className="hide-scrollbar flex h-full w-full snap-x snap-mandatory overflow-x-auto"
       >
@@ -38,14 +47,39 @@ export function GalerieImages({ images }: { images: ProduitMedia[] }) {
       </div>
 
       {images.length > 1 && (
-        <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-1.5 rounded-full bg-black/20 px-3 py-1 backdrop-blur-md">
-          {images.map((_, i) => (
-            <div
-              key={i}
-              className={`h-2 w-2 rounded-full ${i === index ? 'bg-white' : 'bg-white/40'}`}
-            />
-          ))}
-        </div>
+        <>
+          {index > 0 && (
+            <button
+              onClick={() => allerA(index - 1)}
+              className="absolute left-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/30 text-white backdrop-blur-sm transition-colors hover:bg-black/50"
+              aria-label="Image précédente"
+            >
+              <span className="material-symbols-outlined">chevron_left</span>
+            </button>
+          )}
+          {index < images.length - 1 && (
+            <button
+              onClick={() => allerA(index + 1)}
+              className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/30 text-white backdrop-blur-sm transition-colors hover:bg-black/50"
+              aria-label="Image suivante"
+            >
+              <span className="material-symbols-outlined">chevron_right</span>
+            </button>
+          )}
+
+          <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-1.5 rounded-full bg-black/20 px-3 py-1 backdrop-blur-md">
+            {images.map((_, i) => (
+              <button
+                key={i}
+                onClick={() => allerA(i)}
+                aria-label={`Aller à l'image ${i + 1}`}
+                className={`h-2 w-2 rounded-full transition-colors ${
+                  i === index ? 'bg-white' : 'bg-white/40'
+                }`}
+              />
+            ))}
+          </div>
+        </>
       )}
     </div>
   )

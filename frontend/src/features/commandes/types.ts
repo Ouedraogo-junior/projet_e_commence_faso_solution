@@ -28,5 +28,6 @@ export interface Commande {
   reference_transaction: string | null
   expires_at: string
   confirmed_at: string | null
+  created_at: string
   lignes: CommandeLigne[]
 }

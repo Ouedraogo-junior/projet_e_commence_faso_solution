@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Activite;
 use App\Models\Commande;
 use App\Models\Parametre;
 use App\Models\Variante;
@@ -57,9 +58,10 @@ class CommandeController extends Controller
                 $variante = $variantes->get($varianteId);
 
                 if (! $variante || $variante->stock_disponible < $quantite) {
+                    $nom = $variante->libelle ?? 'cet article';
                     $dispo = $variante->stock_disponible ?? 0;
                     throw ValidationException::withMessages([
-                        'lignes' => ["Stock insuffisant pour la variante #{$varianteId}. Disponible : {$dispo}."],
+                        'lignes' => ["Stock insuffisant pour \"{$nom}\". Disponible : {$dispo}."],
                     ]);
                 }
 
@@ -180,6 +182,12 @@ class CommandeController extends Controller
             $commande->confirmed_at = now();
             $commande->reference_transaction = $data['reference_transaction'] ?? $commande->reference_transaction;
             $commande->save();
+
+            Activite::enregistrer(
+                'commande.confirmee',
+                "a confirmé le paiement de la commande {$commande->reference}",
+                $commande,
+            );
         });
 
         return $commande->fresh('lignes');
@@ -202,6 +210,12 @@ class CommandeController extends Controller
             }
 
             $commande->update(['statut' => 'annulee']);
+
+            Activite::enregistrer(
+                'commande.annulee',
+                "a annulé la commande {$commande->reference}",
+                $commande,
+            );
         });
 
         return $commande->fresh('lignes');
@@ -215,11 +229,44 @@ class CommandeController extends Controller
             fn ($l) => "- {$l->libelle_produit} x{$l->quantite}"
         )->implode("\n");
 
+        $montant = (int) round((float) $commande->montant_total);
+
         $message = "Bonjour, je souhaite commander :\n"
             . "{$lignesTexte}\n"
             . "Référence : {$commande->reference}\n"
-            . 'Total : ' . number_format((float) $commande->montant_total, 0, ',', ' ') . ' FCFA';
+            . 'Total : ' . number_format($montant, 0, ',', ' ') . " FCFA\n\n"
+            . $this->instructionsPaiement($montant);
 
         return "https://wa.me/{$numero}?text=" . urlencode($message);
+    }
+
+    /**
+     * Construit les instructions de paiement Mobile Money, code USSD déjà rempli
+     * avec le montant exact — n'inclut que les moyens configurés par le vendeur.
+     */
+    private function instructionsPaiement(int $montant): string
+    {
+        $lignes = [];
+
+        $orange = preg_replace('/\D/', '', (string) Parametre::get('numero_orange_money', ''));
+        if ($orange !== '') {
+            $lignes[] = "Orange Money : compose *144*10*{$orange}*{$montant}#";
+        }
+
+        $moov = preg_replace('/\D/', '', (string) Parametre::get('numero_moov_money', ''));
+        if ($moov !== '') {
+            $lignes[] = "Moov Money : compose *555*2*{$moov}*{$montant}#";
+        }
+
+        $wave = preg_replace('/\D/', '', (string) Parametre::get('numero_wave', ''));
+        if ($wave !== '') {
+            $lignes[] = "Wave : envoie à {$wave}";
+        }
+
+        if (empty($lignes)) {
+            return '';
+        }
+
+        return "Moyens de paiement :\n" . implode("\n", $lignes);
     }
 }

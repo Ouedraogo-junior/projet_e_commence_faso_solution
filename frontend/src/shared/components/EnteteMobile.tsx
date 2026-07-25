@@ -8,7 +8,7 @@ interface Props {
   afficherRetour?: boolean
 }
 
-export function EnteteMobile({ titre = 'Faso Solution', afficherRetour = false }: Props) {
+export function EnteteMobile({ titre = 'Faso Solutions', afficherRetour = false }: Props) {
   const { nombreArticles } = useCart()
   const navigate = useNavigate()
 
@@ -25,6 +25,7 @@ export function EnteteMobile({ titre = 'Faso Solution', afficherRetour = false }
               <span className="material-symbols-outlined text-primary">arrow_back</span>
             </button>
           )}
+          <img src="/logo-rond.png" alt="" className="h-9 w-9 flex-shrink-0" />
           <h1 className="truncate text-headline-sm font-bold text-primary">{titre}</h1>
         </div>
         <div className="flex flex-shrink-0 items-center gap-2">

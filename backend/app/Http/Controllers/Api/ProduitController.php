@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Activite;
 use App\Models\Produit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -12,7 +13,7 @@ class ProduitController extends Controller
 {
     public function index(Request $request)
     {
-        return Produit::with(['categorie', 'variantes.valeursAttributs', 'variantes.produit'])
+        return Produit::with(['categorie', 'variantes.valeursAttributs', 'variantes.produit', 'images'])
             ->when($request->filled('categorie_id'), fn ($q) => $q->where('categorie_id', $request->categorie_id))
             ->when($request->filled('statut'), fn ($q) => $q->where('statut', $request->statut))
             ->orderBy('nom')
@@ -70,6 +71,8 @@ class ProduitController extends Controller
             return $produit;
         });
 
+        Activite::enregistrer('produit.cree', "a créé le produit \"{$produit->nom}\"", $produit);
+
         return response()->json($produit->load('variantes.valeursAttributs'), 201);
     }
 
@@ -93,6 +96,8 @@ class ProduitController extends Controller
 
         $produit->update($data);
 
+        Activite::enregistrer('produit.modifie', "a modifié le produit \"{$produit->nom}\"", $produit);
+
         return $produit;
     }
 
@@ -102,7 +107,10 @@ class ProduitController extends Controller
         // Sera bloqué si une de ses variantes a déjà des commandes (contrainte
         // volontaire sur commandes.variante_id) — utilise plutôt `statut: inactif`
         // via update() dans ce cas, pour ne pas perdre l'historique.
+        $nom = $produit->nom;
         $produit->delete();
+
+        Activite::enregistrer('produit.supprime', "a supprimé le produit \"{$nom}\"");
 
         return response()->json(null, 204);
     }

@@ -9,6 +9,10 @@ use App\Http\Controllers\Api\ProduitController;
 use App\Http\Controllers\Api\ProduitMediaController;
 use App\Http\Controllers\Api\ValeurAttributController;
 use App\Http\Controllers\Api\VarianteController;
+use App\Http\Controllers\Api\UtilisateurController;
+use App\Http\Controllers\Api\ActiviteController;
+use App\Http\Controllers\Api\TableauDeBordController;
+use App\Http\Controllers\Api\RapportController;
 use Illuminate\Support\Facades\Route;
 
 // --- Public : catalogue en lecture + création de commande par l'acheteur ---
@@ -52,4 +56,19 @@ Route::middleware('auth:sanctum')->group(function () {
     // Paramètres configurables (durée de réservation, numéro WhatsApp...).
     Route::get('parametres', [ParametreController::class, 'index']);
     Route::put('parametres/{cle}', [ParametreController::class, 'update']);
+
+    // Utilisateurs du backoffice.
+    Route::get('utilisateurs', [UtilisateurController::class, 'index']);
+    Route::post('utilisateurs', [UtilisateurController::class, 'store']);
+    Route::put('utilisateurs/{utilisateur}', [UtilisateurController::class, 'update']);
+    Route::delete('utilisateurs/{utilisateur}', [UtilisateurController::class, 'destroy']);
+
+    // Journal d'activité.
+    Route::get('activites', [ActiviteController::class, 'index']);
+
+    // Statistiques du tableau de bord (une seule requête regroupée).
+    Route::get('tableau-de-bord', [TableauDeBordController::class, 'index']);
+
+    // Rapports : revenus, produits les plus vendus, stock faible.
+    Route::get('rapports', [RapportController::class, 'index']);
 });

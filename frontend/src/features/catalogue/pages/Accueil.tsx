@@ -1,6 +1,7 @@
 // frontend/src/features/catalogue/pages/Accueil.tsx
 
 import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { listerProduits, listerCategories } from '../api'
 import type { Produit, Categorie } from '../types'
 import { normalizeError } from '../../../shared/api/errors'
@@ -13,19 +14,16 @@ import { CategorieItem } from '../components/CategorieItem'
 import { ProduitCard } from '../components/ProduitCard'
 
 export default function Accueil() {
+  const [searchParams] = useSearchParams()
   const [produits, setProduits] = useState<Produit[]>([])
   const [categories, setCategories] = useState<Categorie[]>([])
-  const [categorieActive, setCategorieActive] = useState<number | null>(null)
+  const [categorieActive, setCategorieActive] = useState<number | null>(() => {
+    // Arrivée depuis la page Catégories avec ?categorie=ID : filtre déjà appliqué.
+    const param = searchParams.get('categorie')
+    return param ? Number(param) : null
+  })
   const [chargement, setChargement] = useState(true)
   const [erreur, setErreur] = useState<string | null>(null)
-
-  useEffect(() => {
-    // Permet au lien "Catégories" de la nav basse de faire défiler jusqu'à
-    // cette section, même quand on est déjà sur l'accueil.
-    if (window.location.hash === '#categories') {
-      document.getElementById('categories')?.scrollIntoView({ behavior: 'smooth' })
-    }
-  }, [categories])
 
   async function charger() {
     setChargement(true)

@@ -1,5 +1,6 @@
 // frontend/src/features/catalogue/components/ProduitCard.tsx
 
+import { useRef, useState, type MouseEvent, type UIEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { Produit } from '../types'
 import { useCart } from '../../panier/CartContext'
@@ -10,15 +11,30 @@ export function ProduitCard({ produit }: { produit: Produit }) {
   const navigate = useNavigate()
   const { ajouter } = useCart()
   const { showToast } = useToast()
+  const [indexImage, setIndexImage] = useState(0)
+  const conteneurRef = useRef<HTMLDivElement>(null)
 
-  const image = produit.images?.[0]?.url
+  const images = produit.images ?? []
   const enStock = produit.variantes.some((v) => (v.stock_disponible ?? 0) > 0)
   const prixAffiche =
     produit.prix_min === produit.prix_max
       ? formatPrix(produit.prix_min)
       : `Dès ${formatPrix(produit.prix_min)}`
 
-  function handleAjoutRapide(e: React.MouseEvent) {
+  function onScrollImages(e: UIEvent<HTMLDivElement>) {
+    const el = e.currentTarget
+    const nouvelIndex = Math.round(el.scrollLeft / el.offsetWidth)
+    setIndexImage(nouvelIndex)
+  }
+
+  function allerAImage(e: MouseEvent, i: number) {
+    e.stopPropagation()
+    const el = conteneurRef.current
+    if (!el) return
+    el.scrollTo({ left: i * el.offsetWidth, behavior: 'smooth' })
+  }
+
+  function handleAjoutRapide(e: MouseEvent) {
     e.stopPropagation()
 
     // Une seule variante : on ajoute directement. Sinon, il faut d'abord
@@ -43,7 +59,7 @@ export function ProduitCard({ produit }: { produit: Produit }) {
         libelle: produit.nom,
         prix: parseFloat(variante.prix),
         stockDisponible: disponible,
-        image,
+        image: images[0]?.url,
       },
       1,
     )
@@ -56,13 +72,42 @@ export function ProduitCard({ produit }: { produit: Produit }) {
       className="flex cursor-pointer flex-col overflow-hidden rounded-xl border border-outline-variant/30 bg-surface-container-lowest shadow-[0_4px_20px_rgba(31,41,55,0.06)]"
     >
       <div className="relative h-40 overflow-hidden bg-surface-container-high">
-        {image ? (
-          <img src={image} alt={produit.nom} className="h-full w-full object-cover" />
+        {images.length > 0 ? (
+          <div
+            ref={conteneurRef}
+            onScroll={onScrollImages}
+            className="hide-scrollbar flex h-full w-full snap-x snap-mandatory overflow-x-auto"
+          >
+            {images.map((media) => (
+              <img
+                key={media.id}
+                src={media.url}
+                alt={produit.nom}
+                className="h-full w-full flex-shrink-0 snap-start object-cover"
+              />
+            ))}
+          </div>
         ) : (
           <div className="flex h-full w-full items-center justify-center text-outline">
             <span className="material-symbols-outlined text-4xl">image</span>
           </div>
         )}
+
+        {images.length > 1 && (
+          <div className="absolute bottom-2 left-1/2 flex -translate-x-1/2 gap-1 rounded-full bg-black/20 px-2 py-1 backdrop-blur-sm">
+            {images.map((_, i) => (
+              <button
+                key={i}
+                onClick={(e) => allerAImage(e, i)}
+                aria-label={`Image ${i + 1}`}
+                className={`h-1.5 w-1.5 rounded-full transition-colors ${
+                  i === indexImage ? 'bg-white' : 'bg-white/50'
+                }`}
+              />
+            ))}
+          </div>
+        )}
+
         <div
           className={`absolute left-2 top-2 flex items-center gap-1 rounded-full px-2 py-1 text-[10px] font-bold shadow-sm ${
             enStock ? 'bg-green-100 text-green-800' : 'bg-surface-container-high text-on-surface-variant'

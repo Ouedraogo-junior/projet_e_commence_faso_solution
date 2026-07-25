@@ -5,16 +5,20 @@
 @import "tailwindcss";
 
 @theme {
-  /* --- Couleurs (reprises des maquettes Stitch) --- */
-  --color-primary: #9e3d00;
+  /* --- Couleurs --- */
+  /* Famille "primary" basée sur le orange exact du logo (#fd5304). "primary" est
+     une version très légèrement assombrie de cette même teinte (contraste correct
+     avec du texte blanc) ; "primary-container"/"surface-tint" utilisent le orange
+     pur du logo pour les grandes surfaces sans texte fin dessus. */
+  --color-primary: #ca4102;
   --color-on-primary: #ffffff;
-  --color-primary-container: #c64f00;
-  --color-on-primary-container: #fffbff;
-  --color-primary-fixed: #ffdbcd;
-  --color-primary-fixed-dim: #ffb595;
-  --color-on-primary-fixed: #351000;
-  --color-on-primary-fixed-variant: #7c2e00;
-  --color-inverse-primary: #ffb595;
+  --color-primary-container: #fd5202;
+  --color-on-primary-container: #ffffff;
+  --color-primary-fixed: #f8dbce;
+  --color-primary-fixed-dim: #f4a885;
+  --color-on-primary-fixed: #471701;
+  --color-on-primary-fixed-variant: #8e2e01;
+  --color-inverse-primary: #f4a885;
 
   --color-secondary: #9f402d;
   --color-on-secondary: #ffffff;
@@ -52,7 +56,7 @@
   --color-surface-container: #edeeef;
   --color-surface-container-high: #e7e8e9;
   --color-surface-container-highest: #e1e3e4;
-  --color-surface-tint: #a23f00;
+  --color-surface-tint: #fd5202;
 
   --color-outline: #8c7166;
   --color-outline-variant: #e0c0b2;
@@ -145,5 +149,5 @@ body {
 }
 
 .terracotta-gradient {
-  background: linear-gradient(135deg, #9e3d00 0%, #c64f00 100%);
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-container) 100%);
 }
